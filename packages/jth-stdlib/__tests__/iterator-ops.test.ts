@@ -144,3 +144,73 @@ describe("iterator-ops: registered ops via jth programs", () => {
     expect(s.toArray()).toEqual([[4, 5]]);
   });
 });
+
+// `next` and `drain` take the iterator and hand it straight back on the stack
+// (the program may `dup` it or keep pulling), so they never own it and must
+// not close it. Spread (`..`) does own it and relies on the iterator protocol.
+describe("iterator-ops: iterator lifecycle (return())", () => {
+  function counted(values: number[], failAt?: number) {
+    const log = { returns: 0, pulled: 0 };
+    function* gen() {
+      try {
+        for (const v of values) {
+          log.pulled++;
+          if (log.pulled === failAt) throw new Error("boom");
+          yield v;
+        }
+      } finally {
+        log.returns++; // runs on return() of a suspended generator, and on completion/throw
+      }
+    }
+    return { it: gen(), log };
+  }
+
+  it("next leaves a partially consumed iterator open and usable", () => {
+    const { it, log } = counted([1, 2, 3]);
+    const s = new Stack();
+    s.push(it);
+    next(s);
+    expect(log.returns).toBe(0);
+    expect(s.toArray()[0]).toBe(it);
+    expect(it.next()).toEqual({ done: false, value: 2 });
+  });
+
+  it("drain(n) leaves the iterator open and usable", () => {
+    const { it, log } = counted([1, 2, 3, 4]);
+    const s = new Stack();
+    s.push(it);
+    drain(2)(s);
+    expect(log.returns).toBe(0);
+    expect(it.next()).toEqual({ done: false, value: 3 });
+  });
+
+  it("drain past the end finishes the generator exactly once", () => {
+    const { it, log } = counted([1]);
+    const s = new Stack();
+    s.push(it);
+    drain(5)(s);
+    expect(log.returns).toBe(1);
+    expect(s.toArray()).toEqual([1, it]);
+  });
+
+  it("an iterator that throws mid-drain propagates the error and is not return()ed again", () => {
+    const { it, log } = counted([1, 2, 3], 2);
+    const s = new Stack();
+    s.push(it);
+    expect(() => drain(3)(s)).toThrow("boom");
+    expect(log.returns).toBe(1); // the generator's own unwinding only
+    expect(it.return!(undefined)).toEqual({ done: true, value: undefined });
+    expect(log.returns).toBe(1);
+  });
+
+  it("`..` exhausts a partially consumed iterator and closes it once", () => {
+    const { it, log } = counted([1, 2, 3]);
+    const s = new Stack();
+    s.push(it);
+    next(s);
+    s.pop();
+    exhaustIterator(s);
+    expect(s.toArray()).toEqual([[2, 3]]);
+    expect(log.returns).toBe(1);
+  });
+});
