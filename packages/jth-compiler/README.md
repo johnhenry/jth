@@ -47,7 +47,7 @@ Compile and execute jth source in one call -- `transform` (without a preamble) w
 Options:
 - `registry` (`RegistryLike`, default the global `jth-runtime` registry) -- registry operators resolve against, e.g. a sandboxed `ScopedRegistry`.
 - `stack` (`Stack`, default a fresh `Stack`) -- stack to execute against; persistent consumers (REPL, `JthContext`) pass their own to preserve state across calls.
-- `timeoutMs` (number, default `0`) -- max execution time in ms; `0` disables the timeout. On timeout, rejects with `Evaluation timed out after ${timeoutMs}ms`.
+- `timeoutMs` (number, default `0`) -- max execution time in ms; `0` disables the timeout. On timeout, rejects with `Evaluation timed out after ${timeoutMs}ms`. Synchronous code is checked between items and loop iterations; one long-running operator is not interrupted, but the run still rejects once it returns.
 - `captureLog` (boolean, default `false`) -- capture `console.log` output emitted during execution instead of letting it print, returned as `output`.
 - `forbidInlineJS` (boolean, default `false`) -- reject inline JS (`((...))`) at compile time with `OP_NOT_ALLOWED`. Sandboxed consumers (`jth-eval`) set this, since inline JS trivially escapes any operator allowlist.
 

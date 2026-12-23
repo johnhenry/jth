@@ -58,7 +58,7 @@ await evalJth('"hi" peek;', { sandbox: "restricted" });  // throws OP_NOT_ALLOWE
 await evalJth("((s)=>s.push(1));", { sandbox: "restricted" }); // throws OP_NOT_ALLOWED (compile time)
 ```
 
-> The sandbox restricts which *operators* a program may call and blocks inline JS. It is not an OS-level isolation boundary: evaluation still runs in-process with host JS semantics (e.g. no memory limits, and a hot synchronous loop can only be cut off at statement boundaries by the timeout).
+> The sandbox restricts which *operators* a program may call and blocks inline JS. It is not an OS-level isolation boundary: evaluation still runs in-process with host JS semantics (e.g. no memory limits). The timeout is cooperative: it is checked between items and loop iterations, so one long-running operator or host function is not interrupted, although the run still rejects once it returns.
 
 ## `JthContext`
 

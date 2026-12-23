@@ -120,6 +120,7 @@ export const timesOp = (stack: Stack) => {
     block = second;
   }
   for (let i = 0; i < n; i++) {
+    stack.checkDeadline();
     if (typeof block === "function") block(stack);
   }
 };
@@ -157,6 +158,7 @@ export const whileOp = (stack: Stack) => {
   const condBlock = stack.pop();
 
   for (let i = 0; i < MAX_ITERATIONS; i++) {
+    stack.checkDeadline();
     // Execute condition block -- it should push a boolean/truthy value
     if (typeof condBlock === "function") condBlock(stack);
     const condResult = stack.pop();
@@ -181,6 +183,7 @@ export const untilOp = (stack: Stack) => {
   const condBlock = stack.pop();
 
   for (let i = 0; i < MAX_ITERATIONS; i++) {
+    stack.checkDeadline();
     // Execute condition block
     if (typeof condBlock === "function") condBlock(stack);
     const condResult = stack.pop();
