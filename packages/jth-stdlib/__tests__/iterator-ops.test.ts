@@ -214,3 +214,10 @@ describe("iterator-ops: iterator lifecycle (return())", () => {
     expect(log.returns).toBe(1);
   });
 });
+
+describe(".. from source", () => {
+  it("exhausts an iterator into an array", async () => {
+    const { stack } = await run("[1 2 3] iter ..;");
+    expect(stack.toArray()).toEqual([[1, 2, 3]]);
+  });
+});

@@ -894,3 +894,12 @@ describe("lexer: errors", () => {
     expect(() => lex(":: ")).toThrow(JthLexerError);
   });
 });
+
+describe("iterator exhaust operator", () => {
+  it('lexes ".." as one operator and leaves "..." and decimals alone', () => {
+    const values = (src: string) => lex(src).filter((t) => t.type !== "EOF").map((t) => t.value);
+    expect(values("iter ..")).toEqual(["iter", ".."]);
+    expect(values("...")).toEqual(["..."]);
+    expect(values("1.5 ..")).toEqual([1.5, ".."]);
+  });
+});
