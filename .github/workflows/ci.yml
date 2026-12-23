@@ -33,8 +33,17 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # Package tests only (the `unit` project in vitest.config.ts).
       - name: Test
         run: npm run test:unit
+
+      # The rest of the suite: the built CLI end to end, then pack +
+      # install + run outside the repo (slow, needs the npm registry).
+      - name: E2E tests
+        run: npm run test:e2e
+
+      - name: Smoke test (pack and install)
+        run: npm run test:smoke
 
       # Every shipped example must run cleanly through the built CLI.
       - name: Examples smoke
