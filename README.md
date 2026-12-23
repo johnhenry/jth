@@ -298,11 +298,11 @@ For non-commutative operators, the prefix number is the left operand: `3-` means
 
 ### Inline JavaScript
 
-Double parentheses embed raw JavaScript. The expression is treated as a value:
+Double parentheses embed raw JavaScript. The expression's value is pushed, unless it is a function: a function is run as an operator and receives the stack. To name a JavaScript function as an operator, wrap it in a block:
 
 ```jth
 ((Math.random())) peek;           // random number
-((x => x * 2)) :double;
+#[ ((s => s.push(s.pop() * 2))) ] :double;
 5 double peek;                    // 10
 ```
 
@@ -497,7 +497,7 @@ Double parentheses embed raw JavaScript. The expression is treated as a value:
 |----------|-------------|---------|
 | `apply` / `exec` | Execute block | `#[ 2 3 + ] apply` => `5` |
 | `$` | Execute block (legacy) | `#[ 2 3 + ] $` => `5` |
-| `$$` | Execute and spread | `#[ 2 3 + ] $$` |
+| `$$` | Run an array's items against the stack | `[2 3 +] $$` => `5` |
 | `<<-` | Rewind all | Moves pointer to start |
 | `->>` | Skip all | Moves pointer to end |
 
@@ -628,7 +628,7 @@ design, with an explicit opt-in for untrusted input.
   that could shadow the runtime binding are rejected before any statement
   runs, not filtered at call time. A sandbox bypass here
   (`::name` compiling to an unconditional `globalThis` write) was found and
-  fixed — see the CHANGELOG's `Unreleased` entry (#49).
+  fixed — see the CHANGELOG's `0.1.0` entry (#49).
 - **`"restricted"` mode's operator allowlist is built by exclusion, not
   opt-in guessing.** It enumerates the full operator registry and removes
   only `RESTRICTED_OPS` (the ops that touch the world outside evaluation —
@@ -642,9 +642,10 @@ design, with an explicit opt-in for untrusted input.
 **What is still yours:**
 
 - **The sandbox is not an OS-level isolation boundary.** Evaluation still
-  runs in-process with host JS semantics — no memory limits, and a hot
-  synchronous loop can only be cut off at statement boundaries by the
-  `timeout` option (default 5000ms), not preemptively. Don't run sandboxed
+  runs in-process with host JS semantics — no memory limits, and the
+  `timeout` option (default 5000ms) is cooperative: it is checked between
+  items and loop iterations, so one long-running operator is not interrupted
+  (the run still rejects once it returns). Don't run sandboxed
   jth as your only defense against a hostile or resource-exhausting
   program.
 - **The CLI is unsandboxed unless you pass `--sandbox`.** `jth run` and

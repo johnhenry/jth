@@ -180,7 +180,7 @@ export const OP_DOCS: Record<string, Doc> = {
 
   // Meta / execution
   "$": ["Execute a block (legacy alias of apply).", "varies"],
-  "$$": ["Execute a block and spread its result.", "varies"],
+  "$$": ["Run the items of an array against the stack.", "varies"],
   "<<-": ["Rewind: move every stack item back into the processing queue.", "varies"],
   "->>": ["Skip: push every remaining queue item as a value instead of running it.", "varies"],
 

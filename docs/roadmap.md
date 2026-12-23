@@ -1,6 +1,8 @@
 # jth Roadmap
 
-## 0.4.0 (current)
+Headings from 0.3.0 down are the version numbers of the old unscoped packages.
+
+## 0.1.x (current)
 
 - [x] jth-eval consolidation, runtime error codes with source positions
 - [x] Sandbox hardening (`sandbox: true | "restricted" | string[]`; unrecognized values fail closed)
