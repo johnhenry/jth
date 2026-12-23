@@ -676,14 +676,17 @@ npm run build
 # Run all tests (builds first — see note below)
 npm test
 
-# Fast unit-test iteration (requires a previous build)
+# Fast unit-test iteration: package tests only (requires a previous build)
 npm run test:unit
 
 # Run tests in watch mode
 npm run test:watch
 
-# Run end-to-end tests
+# Run end-to-end tests against the built CLI
 npm run test:e2e
+
+# Run the slow pack + install smoke test (needs network)
+npm run test:smoke
 
 # Run every example program through the built CLI (see examples/README.md)
 npm run examples

@@ -13,7 +13,7 @@
  */
 
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, readdirSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -37,8 +37,32 @@ const PACKAGES = [
 
 const INSTALL_TIMEOUT = 300_000;
 
-function sh(cmd: string, args: string[], cwd: string) {
-  return spawnSync(cmd, args, { cwd, encoding: "utf-8", timeout: INSTALL_TIMEOUT, maxBuffer: 10 * 1024 * 1024 });
+interface ShResult {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+// Asynchronous on purpose: this test takes over a minute on a slow network,
+// and a synchronous spawn would block the vitest worker for that long, so
+// the worker misses its 60s RPC deadline and the run exits 1 with
+// `Timeout calling "onTaskUpdate"` even though every test passed.
+function sh(cmd: string, args: string[], cwd: string): Promise<ShResult> {
+  return new Promise((resolvePromise) => {
+    execFile(
+      cmd,
+      args,
+      { cwd, encoding: "utf-8", timeout: INSTALL_TIMEOUT, maxBuffer: 10 * 1024 * 1024 },
+      (error, stdout, stderr) => {
+        const code = error ? (error as NodeJS.ErrnoException).code : 0;
+        resolvePromise({
+          status: typeof code === "number" ? code : null,
+          stdout,
+          stderr: error && typeof code !== "number" ? `${stderr}${error.message}` : stderr,
+        });
+      }
+    );
+  });
 }
 
 describe("smoke: npm pack + install + run outside the repo", () => {
@@ -54,19 +78,19 @@ describe("smoke: npm pack + install + run outside the repo", () => {
 
   it(
     "packs, installs, and runs `jth run hello.jth` from a clean directory",
-    () => {
+    async () => {
       // 1. Pack each workspace package into the temp dir.
       for (const pkg of PACKAGES) {
-        const result = sh("npm", ["pack", "--pack-destination", dir], join(REPO_ROOT, "packages", pkg));
+        const result = await sh("npm", ["pack", "--pack-destination", dir], join(REPO_ROOT, "packages", pkg));
         expect(result.status, `npm pack failed for ${pkg}: ${result.stderr}`).toBe(0);
       }
       const tarballs = readdirSync(dir).filter((f) => f.endsWith(".tgz"));
       expect(tarballs.length).toBe(PACKAGES.length);
 
       // 2. Install the tarballs into a fresh project.
-      const init = sh("npm", ["init", "-y"], dir);
+      const init = await sh("npm", ["init", "-y"], dir);
       expect(init.status).toBe(0);
-      const install = sh(
+      const install = await sh(
         "npm",
         ["install", "--no-audit", "--no-fund", ...tarballs.map((t) => `./${t}`)],
         dir
@@ -77,17 +101,17 @@ describe("smoke: npm pack + install + run outside the repo", () => {
       //    tsx is not installed here).
       writeFileSync(join(dir, "hello.jth"), '"Hello from installed jth!" peek;', "utf-8");
       const jthBin = join(dir, "node_modules", ".bin", "jth");
-      const run = sh(jthBin, ["run", "hello.jth"], dir);
+      const run = await sh(jthBin, ["run", "hello.jth"], dir);
       expect(run.status, `jth run failed: ${run.stderr}`).toBe(0);
       expect(run.stdout.trim()).toBe("Hello from installed jth!");
 
       // 4. `jth compile` from the installed CLI produces a self-contained
       //    bundle runnable with plain node from yet another directory.
-      const compile = sh(jthBin, ["compile", "hello.jth", "out.mjs"], dir);
+      const compile = await sh(jthBin, ["compile", "hello.jth", "out.mjs"], dir);
       expect(compile.status, `jth compile failed: ${compile.stderr}`).toBe(0);
       const elsewhere = mkdtempSync(join(tmpdir(), "jth-smoke-elsewhere-"));
       try {
-        const node = sh(process.execPath, [join(dir, "out.mjs")], elsewhere);
+        const node = await sh(process.execPath, [join(dir, "out.mjs")], elsewhere);
         expect(node.status).toBe(0);
         expect(node.stdout.trim()).toBe("Hello from installed jth!");
       } finally {
@@ -95,7 +119,7 @@ describe("smoke: npm pack + install + run outside the repo", () => {
       }
 
       // 5. Version sanity: the installed binary reports the package version.
-      const version = sh(jthBin, ["--version"], dir);
+      const version = await sh(jthBin, ["--version"], dir);
       expect(version.status).toBe(0);
       expect(version.stdout.trim()).toMatch(/^\d+\.\d+\.\d+$/);
     },

@@ -34,13 +34,15 @@ misleading typecheck/test failures that look like real bugs.
 ```bash
 npm run build       # turbo run build
 npm run typecheck   # turbo run build && tsc -b
-npm run test:unit   # vitest run (fast loop while iterating)
-npm test            # turbo run build && vitest run — what CI actually runs
+npm run test:unit   # package tests only (fast loop while iterating)
+npm run test:e2e    # test/e2e: the built CLI end to end
+npm run test:smoke  # test/smoke: npm pack + install outside the repo (slow, network)
+npm test            # turbo run build && vitest run — all three of the above
 npm run examples    # every shipped example, run through the built CLI
 ```
 
 CI (`.github/workflows/ci.yml`) runs, in order: install, build, typecheck,
-`test:unit`, then an examples smoke test. Match that order locally before
+`test:unit`, `test:e2e`, `test:smoke`, then an examples smoke test. Match that order locally before
 pushing — a change that only ran `test:unit` without a fresh build can pass
 locally and fail in CI.
 
