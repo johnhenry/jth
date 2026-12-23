@@ -123,12 +123,16 @@ function generateProgram(ast: ProgramNodeType, preamble: boolean): string {
     // instead of a raw stack trace. A compiled module that is merely
     // imported by a host never installs a process-wide handler (it would
     // stack per import and could hijack the host's own error handling).
-    // Only jth's own errors (name starts with "Jth") are reported this way.
+    // Only jth's own errors (name starts with "Jth", or StackUnderflowError)
+    // are reported this way. An underflow with no source position (a bare
+    // `:name;` on an empty stack) is reported without the "at line:col" part.
     lines.push(
       'if (import.meta.main === true && typeof process !== "undefined" && typeof process.on === "function") {\n' +
         '  process.on("uncaughtException", (err) => {\n' +
-        '    if (err && typeof err.name === "string" && err.name.startsWith("Jth") && err.line != null) {\n' +
-        '      console.error(`${err.name} at ${err.line}:${err.column ?? 0}: ${err.message}`);\n' +
+        '    const underflow = err?.name === "StackUnderflowError" && err.code === "STACK_UNDERFLOW";\n' +
+        '    if (underflow || (typeof err?.name === "string" && err.name.startsWith("Jth") && err.line != null)) {\n' +
+        '      const at = err.line != null ? ` at ${err.line}:${err.column ?? 0}` : "";\n' +
+        '      console.error(`${err.name}${at}: ${err.message}`);\n' +
         "      process.exit(1);\n" +
         "    }\n" +
         "    throw err;\n" +

@@ -144,7 +144,7 @@ Arity is the number of stack items an operator consumes: a number, `variadic` (w
 | `_` | 1 | Await the promise on top of the stack and push its resolved value. |
 | `__` | variadic | Await every promise on the stack (Promise.all). |
 | `$` | varies | Execute a block (legacy alias of apply). |
-| `$$` | varies | Execute a block and spread its result. |
+| `$$` | varies | Run the items of an array against the stack. |
 | `<<-` | varies | Rewind: move every stack item back into the processing queue. |
 | `->>` | varies | Skip: push every remaining queue item as a value instead of running it. |
 | `next` | 1 | Advance an iterator and push its next value. |

@@ -31,7 +31,12 @@ export interface RunOptions {
    * consumers (REPL, JthContext) pass their own.
    */
   stack?: Stack;
-  /** Max execution time in ms. 0 (default) disables the timeout. */
+  /**
+   * Max execution time in ms. 0 (default) disables the timeout. Synchronous
+   * code is checked between items and loop iterations; one long-running
+   * operator or inline JS call is not interrupted, but the run still rejects
+   * when it returns.
+   */
   timeoutMs?: number;
   /**
    * Capture output written by printing operators (`peek`, `peek-all`) during
@@ -93,6 +98,13 @@ export async function run(source: string, opts: RunOptions = {}): Promise<RunRes
   const sink = (line: string) => void outputLines.push(line);
   const prevSink = stack._sink;
   if (captureLog) stack._sink = sink;
+  const prevDeadline = stack._deadline;
+  const deadline =
+    timeoutMs > 0 ? { at: Date.now() + timeoutMs, ms: timeoutMs } : undefined;
+  stack._deadline = deadline;
+  const restoreDeadline = () => {
+    if (stack._deadline === deadline) stack._deadline = prevDeadline;
+  };
   let execution: Promise<void>;
   try {
     execution = captureLog
@@ -100,8 +112,12 @@ export async function run(source: string, opts: RunOptions = {}): Promise<RunRes
       : fn(stack, processN, registry);
   } catch (e) {
     if (captureLog) stack._sink = prevSink;
+    restoreDeadline();
     throw e;
   }
+  // Restored on settlement, not on timeout: an abandoned async run keeps its
+  // (expired) deadline and stops at its next step.
+  execution.then(restoreDeadline, restoreDeadline);
   if (captureLog) {
     const restore = () => { stack._sink = prevSink; };
     execution.then(restore, restore);
@@ -119,6 +135,11 @@ export async function run(source: string, opts: RunOptions = {}): Promise<RunRes
     ]);
   } else {
     await execution;
+  }
+  // A synchronous program settles before the timer above can fire, and `try`
+  // can swallow the error thrown inside a loop: check the clock as well.
+  if (deadline && Date.now() > deadline.at) {
+    throw new Error(`Evaluation timed out after ${timeoutMs}ms`);
   }
 
   const arr = stack.toArray();

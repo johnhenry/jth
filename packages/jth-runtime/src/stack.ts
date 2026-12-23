@@ -9,6 +9,22 @@ export class Stack {
    * relied on (browser/Worker shims lose the store at the first `await`).
    */
   _sink?: (line: string) => void;
+  /**
+   * Time limit of the run this stack belongs to (set by `run({timeoutMs})`),
+   * inherited by `child()` like the output sink.
+   */
+  _deadline?: { at: number; ms: number };
+
+  /**
+   * Throw if the run's time limit has passed. A synchronous program blocks the
+   * event loop, so no timer can interrupt it: `processN` and the loop operators
+   * call this instead.
+   */
+  checkDeadline(): void {
+    if (this._deadline !== undefined && Date.now() > this._deadline.at) {
+      throw new Error(`Evaluation timed out after ${this._deadline.ms}ms`);
+    }
+  }
 
   push(...vals: unknown[]) {
     this.#data.push(...vals);
@@ -90,10 +106,11 @@ export class Stack {
     this.#data.push(this.#data[this.#data.length - 1]);
   }
 
-  /** A fresh, empty stack that inherits this stack's output sink. */
+  /** A fresh, empty stack that inherits this stack's output sink and deadline. */
   child(): Stack {
     const s = new Stack();
     s._sink = this._sink;
+    s._deadline = this._deadline;
     return s;
   }
 

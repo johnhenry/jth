@@ -34,6 +34,7 @@ let pendingSlot: PendingStep | null = null;
  * left in `pendingSlot` for the driver to finish after awaiting.
  */
 function step(stack: Stack, arr: unknown[], i: number): number {
+  stack.checkDeadline();
   const raw = arr[i];
 
   if (typeof raw !== "function") {

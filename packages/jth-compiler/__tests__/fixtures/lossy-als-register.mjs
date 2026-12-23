@@ -1,9 +1,8 @@
-// Simulates a browser/Worker bundle: `node:async_hooks` is replaced by a shim
-// whose AsyncLocalStorage only keeps the store for the synchronous part of run().
-import { registerHooks } from "node:module";
+// Simulates a browser/Worker bundle: AsyncLocalStorage is replaced by a shim
+// that only keeps the store for the synchronous part of run().
+const real = process.getBuiltinModule.bind(process);
 
-const shim = `
-export class AsyncLocalStorage {
+class AsyncLocalStorage {
   #store;
   run(store, fn, ...args) {
     const prev = this.#store;
@@ -11,13 +10,7 @@ export class AsyncLocalStorage {
     try { return fn(...args); } finally { this.#store = undefined; }
   }
   getStore() { return this.#store; }
-}`;
+}
 
-registerHooks({
-  resolve(specifier, context, next) {
-    if ((specifier === "node:async_hooks" || specifier === "async_hooks") && context.parentURL?.includes("jth-runtime")) {
-      return { url: "data:text/javascript," + encodeURIComponent(shim), shortCircuit: true };
-    }
-    return next(specifier, context);
-  },
-});
+process.getBuiltinModule = (id) =>
+  id === "node:async_hooks" || id === "async_hooks" ? { AsyncLocalStorage } : real(id);
