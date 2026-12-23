@@ -1,4 +1,4 @@
-import { AsyncLocalStorage } from "node:async_hooks";
+import type { AsyncLocalStorage } from "node:async_hooks";
 import type { Stack } from "./stack.ts";
 
 /**
@@ -15,8 +15,37 @@ import type { Stack } from "./stack.ts";
  * `emitTo(stack, ...)`, which prefers the sink attached explicitly to that
  * stack (`stack._sink`, inherited by `stack.child()`) and only then falls back
  * to the async-context sink.
+ *
+ * `node:async_hooks` is deliberately not imported statically: a browser cannot
+ * resolve it. It is looked up through `process.getBuiltinModule`, and where that
+ * is missing the sink only covers the synchronous part of `captureOutput`.
  */
-const sinks = new AsyncLocalStorage<(line: string) => void>();
+type Sink = (line: string) => void;
+
+const NodeAsyncLocalStorage =
+  typeof process !== "undefined"
+    ? process.getBuiltinModule?.("node:async_hooks")?.AsyncLocalStorage
+    : undefined;
+
+function synchronousScope(): Pick<AsyncLocalStorage<Sink>, "getStore" | "run"> {
+  let current: Sink | undefined;
+  return {
+    getStore: () => current,
+    run<R>(sink: Sink, fn: (...args: any[]) => R): R {
+      const previous = current;
+      current = sink;
+      try {
+        return fn();
+      } finally {
+        current = previous;
+      }
+    },
+  };
+}
+
+const sinks = NodeAsyncLocalStorage
+  ? new NodeAsyncLocalStorage<Sink>()
+  : synchronousScope();
 
 /** Print to the active capture sink, or console.log when none is active. */
 export function emit(...args: unknown[]): void {
