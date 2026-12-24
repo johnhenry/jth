@@ -1,6 +1,12 @@
 import type { Stack } from "./stack.ts";
 
-export type StackOperator = ((stack: Stack) => void | Promise<void>) & {
+/**
+ * A function that works on the stack. `configCount` is only passed for the
+ * written form `name(a b)`: the number of config arguments the compiled program
+ * has just pushed. It is undefined when the operator is written without
+ * parentheses, and operators that do not need it ignore it.
+ */
+export type StackOperator = ((stack: Stack, configCount?: number) => void | Promise<void>) & {
   _arity?: number;
   _name?: string;
 };

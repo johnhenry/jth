@@ -106,6 +106,33 @@ describe("Sandbox modes", () => {
       ctx.dispose();
     });
 
+    for (const [name, src] of [
+      ["drill", '{ "a" 1 } drill("a");'],
+      ["set", '{ "a" 1 } set("a" 2);'],
+      ["drillSet", '{ "a" 1 } drillSet("a" 2);'],
+    ]) {
+      it(`blocks \`${name}\` like \`get\`, called or held as a value`, async () => {
+        await expect(evalJth(src, { sandbox: false })).resolves.toBeDefined();
+        for (const program of [src, `hold(${name});`, `[${name}];`]) {
+          await expect(evalJth(program, { sandbox: "restricted" }), program).rejects.toMatchObject({
+            code: "OP_NOT_ALLOWED",
+          });
+        }
+        const ctx = new JthContext({ sandbox: "restricted" });
+        await expect(ctx.eval(src)).rejects.toMatchObject({ code: "OP_NOT_ALLOWED" });
+        ctx.dispose();
+      });
+    }
+
+    it("allows the other multi-argument and lazy ops (issues #78, #73)", async () => {
+      const opts = { sandbox: "restricted" } as const;
+      expect((await evalJth('"a-b" replace("-" "+") slice(1) substring(0 1);', opts)).stack).toEqual(["+"]);
+      expect((await evalJth("seed(3) hold(#[ 1 + ]) apply;", opts)).stack).toEqual([4]);
+      expect(
+        (await evalJth("[1 2 3 4] iter #[ 2 * ] lazy-map #[ 4 > ] lazy-filter take(1) ..;", opts)).value
+      ).toEqual([6]);
+    });
+
     it("allows the other ops wired by issue #61", async () => {
       const result = await evalJth('"b a" split(" ") reverse join("-") 1 cycle(1);', {
         sandbox: "restricted",

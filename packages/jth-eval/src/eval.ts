@@ -17,8 +17,10 @@ import { ScopedRegistry } from "./scoped-registry.ts";
  * is almost entirely pure/computational; the exceptions are:
  *
  *   - `peek` / `peek-all` — write to the host console
- *   - `get` — reads any property by name, inherited ones included, so it can
- *     hand the program host objects that no other stdlib op reaches
+ *   - `get` / `drill` — read any property by name, inherited ones included, so
+ *     they can hand the program host objects that no other stdlib op reaches
+ *   - `set` / `drillSet` — write any property by name, so they can change
+ *     objects that belong to the host
  *
  * Additionally, and independently of this set:
  *   - Inline JS (`((...))`) is rejected at compile time in every sandbox
@@ -30,7 +32,7 @@ import { ScopedRegistry } from "./scoped-registry.ts";
  * Any `sandbox` value that is not `false`, `true`, `"restricted"` or an
  * array is rejected (INVALID_SANDBOX): the sandbox fails closed.
  */
-const RESTRICTED_OPS = new Set<string>(["peek", "peek-all", "get"]);
+const RESTRICTED_OPS = new Set<string>(["peek", "peek-all", "get", "drill", "set", "drillSet"]);
 
 export type SandboxOption = boolean | "restricted" | string[];
 

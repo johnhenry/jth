@@ -14,26 +14,8 @@ const HELPERS = [
   "typeName",
 ];
 
-// Operator exports that no jth program can reach. Issue #61 decided to keep
-// them exported and unregistered until configured operators can take more than
-// one argument (issue #78): `configured()` in register.ts pops a single value.
-// Wiring one means deleting its name here; this list must only ever get shorter.
-const UNREGISTERED_PENDING_61 = [
-  // stack-ops
-  "hold",
-  "seed",
-  // dict-ops
-  "drill",
-  "drillSet",
-  "set",
-  // string-ops
-  "replace",
-  "slice",
-  "substring",
-];
-
 describe("stdlib exports vs. the operator registry (issue #61)", () => {
-  it("every exported function is registered, a helper, or listed as pending", () => {
+  it("every exported function is registered or a helper", () => {
     const names = registry.names();
     const registeredFns = new Set(names.map((n) => registry.resolve(n)));
     const unregistered = Object.entries(stdlib)
@@ -45,6 +27,6 @@ describe("stdlib exports vs. the operator registry (issue #61)", () => {
       .map(([name]) => name)
       .sort();
 
-    expect(unregistered).toEqual([...HELPERS, ...UNREGISTERED_PENDING_61].sort());
+    expect(unregistered).toEqual([...HELPERS].sort());
   });
 });

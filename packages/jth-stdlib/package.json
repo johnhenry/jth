@@ -25,6 +25,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
+    "@johnhenry/iteration": "^0.3.0",
     "@johnhenry/jth-types": "^0.1.0",
     "@johnhenry/jth-runtime": "^0.1.1"
   },

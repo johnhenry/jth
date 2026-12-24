@@ -20,6 +20,8 @@ Arity is the number of stack items an operator consumes: a number, `variadic` (w
 | `recycle` | variadic | Rotate the whole stack N times, moving the bottom item to the top each time. Written recycle(N). |
 | `keepHalf` | variadic | Keep the bottom half of the stack; an odd middle item is kept. |
 | `dropHalf` | variadic | Drop the top half of the stack; an odd middle item is dropped. |
+| `hold` | 0 | Push F, usually an operator or a block, as a value without running it. Written hold(F). |
+| `seed` | 0 | Push the given values if the stack is empty; otherwise do nothing. Written seed(V ...). |
 | `dupe` | 1 | Duplicate the top item. |
 | `dup` | 1 | Duplicate the top item (alias of dupe). |
 | `copy` | variadic | Duplicate the entire stack. |
@@ -113,6 +115,9 @@ Arity is the number of stack items an operator consumes: a number, `variadic` (w
 | `index-of` | 2 | Index of a substring (alias of indexOf). |
 | `split` | 1 | Split a string into an array on separator S. Written split(S). |
 | `join` | 1 | Join an array into a string with separator S. Written join(S). |
+| `replace` | 1 | Replace the first occurrence of S in a string with R. Written replace(S R). |
+| `slice` | 1 | Part of a string or array from index A up to, not including, B (default: the end); negative indexes count from the end. Written slice(A) or slice(A B). |
+| `substring` | 1 | Part of a string from index A up to, not including, B (default: the end). Written substring(A) or substring(A B). |
 | `typeof` | 1 | Push the type name of the top item. |
 | `number?` | 1 | True if the top item is a number. |
 | `string?` | 1 | True if the top item is a string. |
@@ -144,6 +149,9 @@ Arity is the number of stack items an operator consumes: a number, `variadic` (w
 | `merge` | 2 | Merge two objects. |
 | `record` | variadic | Build an object from stack items taken as value/key pairs. |
 | `get` | 1 | Replace an object or array with its property K (undefined if missing). Written get(K). |
+| `set` | 1 | Set property K of an object or array to V, in place. Written set(K V). |
+| `drill` | 1 | Follow a path of properties into an object; a null or undefined value on the way ends it. Written drill(K ...). |
+| `drillSet` | 1 | Set the property at the end of a path to V, in place, creating missing objects on the way. Written drillSet(K ... V). |
 | `hasKey` | 1 | True if the object has property K, own or inherited. Written hasKey(K). |
 | `has-key` | 1 | True if the object has property K, own or inherited (alias of hasKey). Written has-key(K). |
 | `each` | varies | Apply a block to each stack item. |
@@ -160,6 +168,9 @@ Arity is the number of stack items an operator consumes: a number, `variadic` (w
 | `iter` | 1 | Create an iterator from an iterable. |
 | `..` | 1 | Exhaust an iterator into an array. |
 | `drain` | 1 | Pull up to N values from an iterator, leaving them below it. Written drain(N). |
+| `take` | 1 | Limit an iterator (or iterable) to its first N values, as a new iterator that closes its source when done. Written take(N). |
+| `lazy-map` | 2 | Apply a block to each value of an iterator (or iterable) as it is pulled, as a new iterator. The block must be synchronous. |
+| `lazy-filter` | 2 | Keep the values of an iterator (or iterable) for which a block yields truthy, testing them as they are pulled, as a new iterator. The block must be synchronous. |
 | `fibonacci` | 2 | Fibonacci step: given a b, push b a a+b. |
 | `x̄` | variadic | Arithmetic mean of the stack (alias of mean). |
 | `mean` | variadic | Arithmetic mean of every stack item. |
