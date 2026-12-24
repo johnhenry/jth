@@ -16,8 +16,8 @@ const HELPERS = [
 
 // Operator exports that no jth program can reach. Issue #61 decided to keep
 // them exported and unregistered until configured operators can take more than
-// one argument: `configured()` in register.ts pops a single value. Wiring one
-// means deleting its name here; this list must only ever get shorter.
+// one argument (issue #78): `configured()` in register.ts pops a single value.
+// Wiring one means deleting its name here; this list must only ever get shorter.
 const UNREGISTERED_PENDING_61 = [
   // stack-ops
   "hold",
