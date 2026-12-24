@@ -80,7 +80,7 @@ jth repl --sandbox
 ```
 
 `--sandbox` (alone) means `--sandbox=restricted`: pure stdlib only (no
-`peek`/`peek-all`), inline JS and `::name` rejected at compile time. Because
+`peek`/`peek-all`/`get`), inline JS and `::name` rejected at compile time. Because
 `peek` is unavailable there, `jth run --sandbox` prints the final stack, one
 item per line. An invalid mode (for example an empty `--sandbox=`) is an
 error, never a silent fallback to unsandboxed execution.
@@ -365,6 +365,10 @@ Double parentheses embed raw JavaScript. The expression's value is pushed, unles
 | `swap` | Swap top two | `1 2 swap` => `[2, 1]` |
 | `over` | Copy second to top | `1 2 over` => `[1, 2, 1]` |
 | `rot` | Rotate third to top | `1 2 3 rot` => `[2, 3, 1]` |
+| `cycle(n)` | Move the top item to the bottom, n times | `1 2 3 cycle(1)` => `[3, 1, 2]` |
+| `recycle(n)` | Move the bottom item to the top, n times | `1 2 3 recycle(1)` => `[2, 3, 1]` |
+| `keepHalf` | Keep the bottom half (odd middle item kept) | `1 2 3 keepHalf` => `[1, 2]` |
+| `dropHalf` | Drop the top half (odd middle item dropped) | `1 2 3 dropHalf` => `[1]` |
 | `reverse` | Reverse stack | `1 2 3 reverse` => `[3, 2, 1]` |
 | `count` / `depth` | Push stack depth | `1 2 count` => `[1, 2, 2]` |
 | `collect` | All items to array | `1 2 3 collect` => `[[1, 2, 3]]` |
@@ -433,6 +437,8 @@ Double parentheses embed raw JavaScript. The expression's value is pushed, unles
 | `startsWith` / `starts?` | Starts with prefix? | `"hello" "hel" starts?` => `true` |
 | `endsWith` / `ends?` | Ends with suffix? | `"hello" "llo" ends?` => `true` |
 | `indexOf` / `index-of` | Index of substring | `"hello" "ell" indexOf` => `1` |
+| `split(sep)` | Split into an array | `"a,b" split(",")` => `["a","b"]` |
+| `join(sep)` | Join an array into a string | `["a" "b"] join("-")` => `"a-b"` |
 
 ### Type Checking
 
@@ -472,6 +478,8 @@ Double parentheses embed raw JavaScript. The expression's value is pushed, unles
 | `entries` | Get entries | `{ "a" 1 } entries` => `[["a",1]]` |
 | `merge` | Merge objects | `obj1 obj2 merge` |
 | `record` | Build object from stack pairs (variadic) | `1 "a" record` => `{a: 1}` |
+| `get(key)` | Property of an object or array | `{ "a" 1 } get("a")` => `1` |
+| `hasKey(key)` / `has-key(key)` | Has the property? (own or inherited) | `{ "a" 1 } hasKey("a")` => `true` |
 
 ### Serialization
 
@@ -517,6 +525,7 @@ Double parentheses embed raw JavaScript. The expression's value is pushed, unles
 | `iter` | Create iterator | `[1 2 3] iter` |
 | `next` | Get next value | `iterator next` |
 | `..` | Exhaust to array | `iterator ..` |
+| `drain(n)` | Pull up to n values, keep the iterator on top | `[1 2 3] iter drain(2)` => `1 2 iterator` |
 
 ### Sequences
 
@@ -534,6 +543,10 @@ All statistics operators are variadic — they consume the entire stack.
 | `median` | Median value | `1 2 3 median` => `2` |
 | `mode` | Most frequent | `1 1 2 mode` => `1` |
 | `modes` | All modes | `1 1 2 2 modes` => `[1, 2]` |
+| `variance` | Population variance | `2 4 4 4 5 5 7 9 variance` => `4` |
+| `sample-variance` | Sample variance (divides by n - 1) | `1 2 3 sample-variance` => `1` |
+| `stddev` | Population standard deviation | `2 4 4 4 5 5 7 9 stddev` => `2` |
+| `sample-stddev` | Sample standard deviation | `1 2 3 sample-stddev` => `1` |
 
 ### Hyperoperations
 
@@ -632,7 +645,7 @@ design, with an explicit opt-in for untrusted input.
 - **`"restricted"` mode's operator allowlist is built by exclusion, not
   opt-in guessing.** It enumerates the full operator registry and removes
   only `RESTRICTED_OPS` (the ops that touch the world outside evaluation —
-  `peek`/`peek-all` in the default stdlib); a blocked call throws
+  `peek`/`peek-all`, and `get`, which can read inherited host properties); a blocked call throws
   `JthRuntimeError` with `code: "OP_NOT_ALLOWED"`, an unknown one throws
   `code: "UNKNOWN_OPERATOR"`.
 - **Each `createEvaluator()` instance gets its own isolated operator

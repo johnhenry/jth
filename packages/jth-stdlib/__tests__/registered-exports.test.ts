@@ -14,37 +14,22 @@ const HELPERS = [
   "typeName",
 ];
 
-// Operator exports that no jth program can reach, because nothing passes
-// them to the registry. Issue #61 tracks the wire-or-remove decision for
-// each one. Wiring or removing an op means deleting its name here; this
-// list must only ever get shorter.
+// Operator exports that no jth program can reach. Issue #61 decided to keep
+// them exported and unregistered until configured operators can take more than
+// one argument: `configured()` in register.ts pops a single value. Wiring one
+// means deleting its name here; this list must only ever get shorter.
 const UNREGISTERED_PENDING_61 = [
   // stack-ops
-  "cycle",
-  "dropHalf",
   "hold",
-  "keepHalf",
-  "recycle",
   "seed",
   // dict-ops
   "drill",
   "drillSet",
-  "get",
-  "hasKey",
   "set",
   // string-ops
-  "join",
   "replace",
   "slice",
-  "split",
   "substring",
-  // statistics
-  "populationStdDev",
-  "populationVariance",
-  "sampleStdDev",
-  "sampleVariance",
-  // iterator-ops
-  "drain",
 ];
 
 describe("stdlib exports vs. the operator registry (issue #61)", () => {
@@ -55,7 +40,7 @@ describe("stdlib exports vs. the operator registry (issue #61)", () => {
       .filter(([, value]) => typeof value === "function")
       // Registered directly (possibly under another name, e.g. `ifOp` as `if`).
       .filter(([, value]) => !registeredFns.has(value as never))
-      // Registered under its own name through an adapter (keepN, retrieve, dig, bury).
+      // Registered under its own name through an adapter (keepN, get, split, ...).
       .filter(([name]) => !names.includes(name))
       .map(([name]) => name)
       .sort();

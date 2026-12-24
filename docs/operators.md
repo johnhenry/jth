@@ -16,6 +16,10 @@ Arity is the number of stack items an operator consumes: a number, `variadic` (w
 | `retrieve` | 1 | Replace the stack with the single item I positions below the top (0 = top). Written retrieve(I). |
 | `dig` | 1 | Pull the Nth item from the top up to the top. Written dig(N). |
 | `bury` | 1 | Move the top item N positions down. Written bury(N). |
+| `cycle` | variadic | Rotate the whole stack N times, moving the top item to the bottom each time. Written cycle(N). |
+| `recycle` | variadic | Rotate the whole stack N times, moving the bottom item to the top each time. Written recycle(N). |
+| `keepHalf` | variadic | Keep the bottom half of the stack; an odd middle item is kept. |
+| `dropHalf` | variadic | Drop the top half of the stack; an odd middle item is dropped. |
 | `dupe` | 1 | Duplicate the top item. |
 | `dup` | 1 | Duplicate the top item (alias of dupe). |
 | `copy` | variadic | Duplicate the entire stack. |
@@ -107,6 +111,8 @@ Arity is the number of stack items an operator consumes: a number, `variadic` (w
 | `starts?` | 2 | True if the string starts with the given prefix (alias of startsWith). |
 | `ends?` | 2 | True if the string ends with the given suffix (alias of endsWith). |
 | `index-of` | 2 | Index of a substring (alias of indexOf). |
+| `split` | 1 | Split a string into an array on separator S. Written split(S). |
+| `join` | 1 | Join an array into a string with separator S. Written join(S). |
 | `typeof` | 1 | Push the type name of the top item. |
 | `number?` | 1 | True if the top item is a number. |
 | `string?` | 1 | True if the top item is a string. |
@@ -137,6 +143,9 @@ Arity is the number of stack items an operator consumes: a number, `variadic` (w
 | `entries` | 1 | [key, value] pairs of an object. |
 | `merge` | 2 | Merge two objects. |
 | `record` | variadic | Build an object from stack items taken as value/key pairs. |
+| `get` | 1 | Replace an object or array with its property K (undefined if missing). Written get(K). |
+| `hasKey` | 1 | True if the object has property K, own or inherited. Written hasKey(K). |
+| `has-key` | 1 | True if the object has property K, own or inherited (alias of hasKey). Written has-key(K). |
 | `each` | varies | Apply a block to each stack item. |
 | `fanout` | varies | Run a value through several blocks, pushing every result. |
 | `zip` | 2 | Pair up the elements of two arrays. |
@@ -150,12 +159,17 @@ Arity is the number of stack items an operator consumes: a number, `variadic` (w
 | `next` | 1 | Advance an iterator and push its next value. |
 | `iter` | 1 | Create an iterator from an iterable. |
 | `..` | 1 | Exhaust an iterator into an array. |
+| `drain` | 1 | Pull up to N values from an iterator, leaving them below it. Written drain(N). |
 | `fibonacci` | 2 | Fibonacci step: given a b, push b a a+b. |
 | `x̄` | variadic | Arithmetic mean of the stack (alias of mean). |
 | `mean` | variadic | Arithmetic mean of every stack item. |
 | `median` | variadic | Median of every stack item. |
 | `mode` | variadic | Most frequent stack item. |
 | `modes` | variadic | Array of all most-frequent stack items. |
+| `variance` | variadic | Population variance of every stack item (divides by N). |
+| `sample-variance` | variadic | Sample variance of every stack item (divides by N - 1). |
+| `stddev` | variadic | Population standard deviation of every stack item (divides by N). |
+| `sample-stddev` | variadic | Sample standard deviation of every stack item (divides by N - 1). |
 
 ## Dynamic operators
 

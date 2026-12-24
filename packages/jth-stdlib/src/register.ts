@@ -45,8 +45,20 @@ function set(name: string, fn: Parameters<typeof registry.set>[1]): void {
  * `name(arg)` pushes `arg` onto the stack and then invokes the registered
  * operator, which pops its configuration and applies the factory.
  */
-function configured(factory: (n: number) => (stack: Stack) => void) {
-  return (stack: Stack): void => factory(stack.pop() as number)(stack);
+function configured<T = number>(factory: (config: T) => (stack: Stack) => void | Promise<void>) {
+  return (stack: Stack): void | Promise<void> => factory(stack.pop() as T)(stack);
+}
+
+/**
+ * `cycle(n)` / `recycle(n)` from source. A full turn changes nothing, so only
+ * the remainder is applied: the exported factories loop `n` times, which would
+ * let one operator call block for as long as the program likes. An empty stack
+ * has nothing to rotate and stays empty.
+ */
+function rotation(factory: (n: number) => (stack: Stack) => void) {
+  return configured((n: number) => (stack: Stack): void => {
+    if (!stack.isEmpty()) factory(Math.ceil(Number(n)) % stack.length)(stack);
+  });
 }
 
 export function registerAll() {
@@ -62,6 +74,10 @@ export function registerAll() {
   set("retrieve", configured(stackOps.retrieve));
   set("dig", configured(stackOps.dig));
   set("bury", configured(stackOps.bury));
+  set("cycle", rotation(stackOps.cycle));
+  set("recycle", rotation(stackOps.recycle));
+  set("keepHalf", stackOps.keepHalf);
+  set("dropHalf", stackOps.dropHalf);
   set("dupe", stackOps.dupe);
   set("dup", stackOps.dup);
   set("copy", stackOps.copy);
@@ -168,6 +184,8 @@ export function registerAll() {
   set("starts?", stringOps.startsWith);
   set("ends?", stringOps.endsWith);
   set("index-of", stringOps.indexOf);
+  set("split", configured(stringOps.split));
+  set("join", configured(stringOps.join));
 
   // Type ops
   set("typeof", typeOps.typeOf);
@@ -207,6 +225,11 @@ export function registerAll() {
   set("entries", dictOps.entries);
   set("merge", dictOps.merge);
   set("record", dictOps.record);
+  // jth-eval keeps `get` out of its "restricted" sandbox; see RESTRICTED_OPS there.
+  set("get", configured(dictOps.get));
+  const hasKey = configured(dictOps.hasKey);
+  set("hasKey", hasKey);
+  set("has-key", hasKey);
 
   // Combinators
   set("each", combinators.each);
@@ -240,6 +263,7 @@ export function registerAll() {
   set("next", iteratorOps.next);
   set("iter", iteratorOps.iter);
   set("..", iteratorOps.exhaustIterator);
+  set("drain", configured(iteratorOps.drain));
 
   // Sequences
   set("fibonacci", sequences.fibonacci);
@@ -250,6 +274,10 @@ export function registerAll() {
   set("median", stats.median);
   set("mode", stats.mode);
   set("modes", stats.modes);
+  set("variance", stats.populationVariance);
+  set("sample-variance", stats.sampleVariance);
+  set("stddev", stats.populationStdDev);
+  set("sample-stddev", stats.sampleStdDev);
 
   // Dynamic ops
   registerDynamicOps();

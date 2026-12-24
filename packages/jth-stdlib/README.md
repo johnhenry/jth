@@ -18,22 +18,22 @@ npm install @johnhenry/jth-stdlib
 | Category         | Examples                                           |
 |------------------|----------------------------------------------------|
 | Arithmetic       | `+`, `-`, `*`, `/`, `%`, `**`, `++`, `--`, etc.    |
-| Stack            | `swap`, `dup`, `drop`, `over`, `rot`, `peek`, etc. |
+| Stack            | `swap`, `dup`, `drop`, `over`, `rot`, `peek`, `cycle(n)`, `keepHalf`, etc. |
 | Comparison       | `=`, `==`, `!=`, `<`, `>`, `<=`, `>=`, `<=>`, `eq?`, `lt?`, etc. |
 | Logic            | `&&`, `\|\|`, `~~`, `not`, `xor`, `nand`, `nor`   |
 | Control flow     | `if`, `elseif`, `else`, `times`, `while`, `until`, `break`, `when`, etc. |
 | Error handling   | `try`, `throw`, `error?`                           |
-| String           | `strcat`, `strseq`, `upper`, `lower`, `trim`, `len`, `starts?`, `ends?` |
+| String           | `strcat`, `strseq`, `upper`, `lower`, `trim`, `len`, `starts?`, `ends?`, `split(sep)`, `join(sep)` |
 | Type             | `typeof`, `number?`, `string?`, `array?`, `nil?`, `empty?`, `contains?` |
 | Array            | `push`, `pop`, `shift`, `unshift`, `map`, `filter`, `reduce`, `fold`, `bend` |
-| Dictionary       | `keys`, `values`, `entries`, `merge`, `record`     |
+| Dictionary       | `keys`, `values`, `entries`, `merge`, `record`, `get(key)`, `hasKey(key)` |
 | Serialization    | `into-json`, `from-json`, `into-lines`, `from-lines` |
 | Combinators      | `each`, `fanout`, `zip`, `compose`                 |
 | Async            | `_` (await), `__` (Promise.all)                    |
 | Meta             | `$` (execute), `$$` (execute-spread), `<<-`, `->>`  |
-| Iterator         | `iter`, `next`, `..` (exhaust)                     |
+| Iterator         | `iter`, `next`, `..` (exhaust), `drain(n)`         |
 | Sequences        | `fibonacci`                                        |
-| Statistics       | `mean`, `median`, `mode`, `modes`                  |
+| Statistics       | `mean`, `median`, `mode`, `modes`, `variance`, `sample-variance`, `stddev`, `sample-stddev` |
 | Hyperoperations  | `***`, `****`, etc. (variadic hyperoperators)       |
 | Dynamic          | Pattern-based operators (e.g., `2+`, `3*`)         |
 
