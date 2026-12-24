@@ -26,6 +26,10 @@ export const OP_DOCS: Record<string, Doc> = {
   "retrieve": ["Replace the stack with the single item I positions below the top (0 = top). Written retrieve(I).", 1],
   "dig": ["Pull the Nth item from the top up to the top. Written dig(N).", 1],
   "bury": ["Move the top item N positions down. Written bury(N).", 1],
+  "cycle": ["Rotate the whole stack N times, moving the top item to the bottom each time. Written cycle(N).", "variadic"],
+  "recycle": ["Rotate the whole stack N times, moving the bottom item to the top each time. Written recycle(N).", "variadic"],
+  "keepHalf": ["Keep the bottom half of the stack; an odd middle item is kept.", "variadic"],
+  "dropHalf": ["Drop the top half of the stack; an odd middle item is dropped.", "variadic"],
   "dupe": ["Duplicate the top item.", 1],
   "dup": ["Duplicate the top item (alias of dupe).", 1],
   "copy": ["Duplicate the entire stack.", "variadic"],
@@ -129,6 +133,8 @@ export const OP_DOCS: Record<string, Doc> = {
   "starts?": ["True if the string starts with the given prefix (alias of startsWith)."],
   "ends?": ["True if the string ends with the given suffix (alias of endsWith)."],
   "index-of": ["Index of a substring (alias of indexOf)."],
+  "split": ["Split a string into an array on separator S. Written split(S).", 1],
+  "join": ["Join an array into a string with separator S. Written join(S).", 1],
 
   // Type checking
   "typeof": ["Push the type name of the top item."],
@@ -167,6 +173,9 @@ export const OP_DOCS: Record<string, Doc> = {
   "entries": ["[key, value] pairs of an object."],
   "merge": ["Merge two objects."],
   "record": ["Build an object from stack items taken as value/key pairs."],
+  "get": ["Replace an object or array with its property K (undefined if missing). Written get(K).", 1],
+  "hasKey": ["True if the object has property K, own or inherited. Written hasKey(K).", 1],
+  "has-key": ["True if the object has property K, own or inherited (alias of hasKey). Written has-key(K).", 1],
 
   // Combinators
   "each": ["Apply a block to each stack item.", "varies"],
@@ -188,6 +197,7 @@ export const OP_DOCS: Record<string, Doc> = {
   "next": ["Advance an iterator and push its next value."],
   "iter": ["Create an iterator from an iterable."],
   "..": ["Exhaust an iterator into an array."],
+  "drain": ["Pull up to N values from an iterator, leaving them below it. Written drain(N).", 1],
   "fibonacci": ["Fibonacci step: given a b, push b a a+b."],
 
   // Statistics
@@ -196,6 +206,10 @@ export const OP_DOCS: Record<string, Doc> = {
   "median": ["Median of every stack item."],
   "mode": ["Most frequent stack item."],
   "modes": ["Array of all most-frequent stack items."],
+  "variance": ["Population variance of every stack item (divides by N)."],
+  "sample-variance": ["Sample variance of every stack item (divides by N - 1)."],
+  "stddev": ["Population standard deviation of every stack item (divides by N)."],
+  "sample-stddev": ["Sample standard deviation of every stack item (divides by N - 1)."],
 };
 
 /** Documentation for jth-stdlib's dynamically matched operator families. */

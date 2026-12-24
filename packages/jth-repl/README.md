@@ -86,7 +86,7 @@ at compile time and filtering operator resolution through an allowlist:
 import { createEvaluator } from "@johnhenry/jth-repl/evaluator";
 
 // true = bare mode (only explicitly-injected values/operators)
-// "restricted" = full stdlib minus I/O ops (peek, peek-all)
+// "restricted" = full stdlib minus I/O ops (peek, peek-all) and get
 // string[] = an explicit operator allowlist
 const ev = createEvaluator({ sandbox: "restricted" });
 

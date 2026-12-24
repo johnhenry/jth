@@ -95,6 +95,25 @@ describe("Sandbox modes", () => {
       ).rejects.toMatchObject({ code: "OP_NOT_ALLOWED" });
     });
 
+    it("blocks `get` (it can read inherited host properties) in both APIs", async () => {
+      const src = '{ "a" 1 } get("a");';
+      expect((await evalJth(src, { sandbox: false })).value).toBe(1);
+      await expect(evalJth(src, { sandbox: "restricted" })).rejects.toMatchObject({
+        code: "OP_NOT_ALLOWED",
+      });
+      const ctx = new JthContext({ sandbox: "restricted" });
+      await expect(ctx.eval(src)).rejects.toMatchObject({ code: "OP_NOT_ALLOWED" });
+      ctx.dispose();
+    });
+
+    it("allows the other ops wired by issue #61", async () => {
+      const result = await evalJth('"b a" split(" ") reverse join("-") 1 cycle(1);', {
+        sandbox: "restricted",
+      });
+      expect(result.stack).toEqual([1, "b-a"]);
+      expect((await evalJth("1 3 5 sample-stddev;", { sandbox: "restricted" })).value).toBe(2);
+    });
+
     it("without sandbox, peek is allowed (control test)", async () => {
       const result = await evalJth('"hi" peek;', { sandbox: false });
       expect(result.output).toBe("hi");

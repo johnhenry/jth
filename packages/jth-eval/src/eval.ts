@@ -14,10 +14,11 @@ import { ScopedRegistry } from "./scoped-registry.ts";
  * jth-html's `h-raw`/`h-render`) are never admitted by "restricted" — they
  * must be allow-listed explicitly with `sandbox: [...]`. Excluded here is
  * every stdlib op that touches the world outside the evaluation. jth-stdlib
- * is almost entirely pure/computational; its only side-effecting ops are
- * the printers:
+ * is almost entirely pure/computational; the exceptions are:
  *
  *   - `peek` / `peek-all` — write to the host console
+ *   - `get` — reads any property by name, inherited ones included, so it can
+ *     hand the program host objects that no other stdlib op reaches
  *
  * Additionally, and independently of this set:
  *   - Inline JS (`((...))`) is rejected at compile time in every sandbox
@@ -29,7 +30,7 @@ import { ScopedRegistry } from "./scoped-registry.ts";
  * Any `sandbox` value that is not `false`, `true`, `"restricted"` or an
  * array is rejected (INVALID_SANDBOX): the sandbox fails closed.
  */
-const RESTRICTED_OPS = new Set<string>(["peek", "peek-all"]);
+const RESTRICTED_OPS = new Set<string>(["peek", "peek-all", "get"]);
 
 export type SandboxOption = boolean | "restricted" | string[];
 
@@ -130,7 +131,7 @@ export function buildAllowlist(sandbox: SandboxOption): Set<string> | null {
 
   if (sandbox === "restricted") {
     // Default-deny: every statically registered op name, minus the
-    // restricted (side-effecting) set. Dynamic pattern ops are not
+    // restricted set. Dynamic pattern ops are not
     // enumerable and therefore stay denied.
     const registered = new Set(registry.names());
     const all = new Set<string>();
