@@ -30,6 +30,8 @@ export const OP_DOCS: Record<string, Doc> = {
   "recycle": ["Rotate the whole stack N times, moving the bottom item to the top each time. Written recycle(N).", "variadic"],
   "keepHalf": ["Keep the bottom half of the stack; an odd middle item is kept.", "variadic"],
   "dropHalf": ["Drop the top half of the stack; an odd middle item is dropped.", "variadic"],
+  "hold": ["Push F, usually an operator or a block, as a value without running it. Written hold(F).", 0],
+  "seed": ["Push the given values if the stack is empty; otherwise do nothing. Written seed(V ...).", 0],
   "dupe": ["Duplicate the top item.", 1],
   "dup": ["Duplicate the top item (alias of dupe).", 1],
   "copy": ["Duplicate the entire stack.", "variadic"],
@@ -135,6 +137,9 @@ export const OP_DOCS: Record<string, Doc> = {
   "index-of": ["Index of a substring (alias of indexOf)."],
   "split": ["Split a string into an array on separator S. Written split(S).", 1],
   "join": ["Join an array into a string with separator S. Written join(S).", 1],
+  "replace": ["Replace the first occurrence of S in a string with R. Written replace(S R).", 1],
+  "slice": ["Part of a string or array from index A up to, not including, B (default: the end); negative indexes count from the end. Written slice(A) or slice(A B).", 1],
+  "substring": ["Part of a string from index A up to, not including, B (default: the end). Written substring(A) or substring(A B).", 1],
 
   // Type checking
   "typeof": ["Push the type name of the top item."],
@@ -174,6 +179,9 @@ export const OP_DOCS: Record<string, Doc> = {
   "merge": ["Merge two objects."],
   "record": ["Build an object from stack items taken as value/key pairs."],
   "get": ["Replace an object or array with its property K (undefined if missing). Written get(K).", 1],
+  "set": ["Set property K of an object or array to V, in place. Written set(K V).", 1],
+  "drill": ["Follow a path of properties into an object; a null or undefined value on the way ends it. Written drill(K ...).", 1],
+  "drillSet": ["Set the property at the end of a path to V, in place, creating missing objects on the way. Written drillSet(K ... V).", 1],
   "hasKey": ["True if the object has property K, own or inherited. Written hasKey(K).", 1],
   "has-key": ["True if the object has property K, own or inherited (alias of hasKey). Written has-key(K).", 1],
 
@@ -198,6 +206,9 @@ export const OP_DOCS: Record<string, Doc> = {
   "iter": ["Create an iterator from an iterable."],
   "..": ["Exhaust an iterator into an array."],
   "drain": ["Pull up to N values from an iterator, leaving them below it. Written drain(N).", 1],
+  "take": ["Limit an iterator (or iterable) to its first N values, as a new iterator that closes its source when done. Written take(N).", 1],
+  "lazy-map": ["Apply a block to each value of an iterator (or iterable) as it is pulled, as a new iterator. The block must be synchronous.", 2],
+  "lazy-filter": ["Keep the values of an iterator (or iterable) for which a block yields truthy, testing them as they are pulled, as a new iterator. The block must be synchronous.", 2],
   "fibonacci": ["Fibonacci step: given a b, push b a a+b."],
 
   // Statistics

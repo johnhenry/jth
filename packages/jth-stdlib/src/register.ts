@@ -1,6 +1,7 @@
 import { registry, annotate } from "@johnhenry/jth-runtime";
 import { OP_DOCS } from "./op-docs.ts";
 import type { Stack } from "@johnhenry/jth-runtime";
+import { JthRuntimeError } from "@johnhenry/jth-types";
 // Import from all modules and register
 import * as stackOps from "./stack-ops.ts";
 import * as arithmetic from "./arithmetic.ts";
@@ -50,6 +51,32 @@ function configured<T = number>(factory: (config: T) => (stack: Stack) => void |
 }
 
 /**
+ * Adapt a factory that takes several config arguments. The compiled program
+ * passes how many were written, because nothing on the stack tells them apart
+ * from the operator's own operands. So, unlike `configured()` operators, these
+ * have no form without parentheses.
+ */
+function configuredN(
+  usage: string,
+  min: number,
+  max: number,
+  factory: (...config: any[]) => (stack: Stack) => void | Promise<void>
+) {
+  const name = usage.slice(0, usage.indexOf("("));
+  const fail = (problem: string) =>
+    new JthRuntimeError(`${name}: ${problem}; write ${usage}`, undefined, undefined, "CONFIG_ARGS");
+  return (stack: Stack, configCount?: number): void | Promise<void> => {
+    if (configCount === undefined) throw fail("needs its arguments in parentheses");
+    const config = stack.popN(configCount);
+    if (configCount < min || configCount > max) {
+      const expected = max === Infinity ? `at least ${min}` : min === max ? `${min}` : `${min} to ${max}`;
+      throw fail(`expected ${expected} argument(s) in parentheses, got ${configCount}`);
+    }
+    return factory(...config)(stack);
+  };
+}
+
+/**
  * `cycle(n)` / `recycle(n)` from source. A full turn changes nothing, so only
  * the remainder is applied: the exported factories loop `n` times, which would
  * let one operator call block for as long as the program likes. An empty stack
@@ -78,6 +105,8 @@ export function registerAll() {
   set("recycle", rotation(stackOps.recycle));
   set("keepHalf", stackOps.keepHalf);
   set("dropHalf", stackOps.dropHalf);
+  set("hold", configuredN("hold(value)", 1, 1, stackOps.hold));
+  set("seed", configuredN("seed(value ...)", 1, Infinity, stackOps.seed));
   set("dupe", stackOps.dupe);
   set("dup", stackOps.dup);
   set("copy", stackOps.copy);
@@ -186,6 +215,9 @@ export function registerAll() {
   set("index-of", stringOps.indexOf);
   set("split", configured(stringOps.split));
   set("join", configured(stringOps.join));
+  set("replace", configuredN("replace(search replacement)", 2, 2, stringOps.replace));
+  set("slice", configuredN("slice(start end?)", 1, 2, stringOps.slice));
+  set("substring", configuredN("substring(start end?)", 1, 2, stringOps.substring));
 
   // Type ops
   set("typeof", typeOps.typeOf);
@@ -225,8 +257,12 @@ export function registerAll() {
   set("entries", dictOps.entries);
   set("merge", dictOps.merge);
   set("record", dictOps.record);
-  // jth-eval keeps `get` out of its "restricted" sandbox; see RESTRICTED_OPS there.
+  // jth-eval keeps `get`, `set`, `drill` and `drillSet` out of its "restricted"
+  // sandbox; see RESTRICTED_OPS there.
   set("get", configured(dictOps.get));
+  set("set", configuredN("set(key value)", 2, 2, dictOps.set));
+  set("drill", configuredN("drill(key ...)", 1, Infinity, dictOps.drill));
+  set("drillSet", configuredN("drillSet(key ... value)", 2, Infinity, dictOps.drillSet));
   const hasKey = configured(dictOps.hasKey);
   set("hasKey", hasKey);
   set("has-key", hasKey);
@@ -264,6 +300,9 @@ export function registerAll() {
   set("iter", iteratorOps.iter);
   set("..", iteratorOps.exhaustIterator);
   set("drain", configured(iteratorOps.drain));
+  set("take", configured(iteratorOps.take));
+  set("lazy-map", iteratorOps.lazyMap);
+  set("lazy-filter", iteratorOps.lazyFilter);
 
   // Sequences
   set("fibonacci", sequences.fibonacci);

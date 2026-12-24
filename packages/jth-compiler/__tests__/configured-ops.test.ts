@@ -117,3 +117,72 @@ describe("plain ops wired by issue #61 resolve from jth source", () => {
     expect(await stackOf("1 3 5 sample-stddev;")).toEqual([2]);
   });
 });
+
+describe("operators with several config args (issue #78)", () => {
+  it("slice takes one or two arguments and leaves the rest of the stack alone", async () => {
+    expect(await stackOf('9 "hello" slice(1);')).toEqual([9, "ello"]);
+    expect(await stackOf('9 "hello" slice(1 3);')).toEqual([9, "el"]);
+    expect(await stackOf("[1 2 3 4] slice(-2);")).toEqual([[3, 4]]);
+  });
+
+  it("substring and replace", async () => {
+    expect(await stackOf('"hello" substring(1);')).toEqual(["ello"]);
+    expect(await stackOf('"hello" substring(1 3);')).toEqual(["el"]);
+    expect(await stackOf('"a-b-c" replace("-" "+");')).toEqual(["a+b-c"]);
+  });
+
+  it("set and drillSet write in place; drill reads a path", async () => {
+    expect(await stackOf('{ "a" 1 } set("b" 2);')).toEqual([{ a: 1, b: 2 }]);
+    expect(await stackOf('{ "a" 1 } dup set("b" 2) drop;')).toEqual([{ a: 1, b: 2 }]);
+    expect(await stackOf('{ "a" { "b" [7 8] } } drill("a" "b" 1);')).toEqual([8]);
+    expect(await stackOf('{ "a" null } drill("a" "b" "c");')).toEqual([null]);
+    expect(await stackOf('{ } drillSet("a" "b" 1);')).toEqual([{ a: { b: 1 } }]);
+    expect(await stackOf('{ } drillSet("a" 1);')).toEqual([{ a: 1 }]);
+  });
+
+  it("set and drillSet report a target that cannot hold properties", async () => {
+    await expect(run('null set("a" 1);')).rejects.toMatchObject({ code: "TYPE_ERROR" });
+    await expect(run('5 set("a" 1);')).rejects.toMatchObject({ code: "TYPE_ERROR" });
+    await expect(run('{ "a" 5 } drillSet("a" "b" 1);')).rejects.toMatchObject({ code: "TYPE_ERROR" });
+  });
+
+  it("seed fills an empty stack only", async () => {
+    expect(await stackOf("seed(1 2 3);")).toEqual([1, 2, 3]);
+    expect(await stackOf("9 seed(1 2 3);")).toEqual([9]);
+  });
+
+  it("hold pushes an operator or a block without running it", async () => {
+    const [n, held] = await stackOf("5 hold(dup);");
+    expect(n).toBe(5);
+    expect(held).toBeTypeOf("function");
+    expect(await stackOf("5 hold(dup) apply;")).toEqual([5, 5]);
+    expect(await stackOf("5 hold(#[ 2 * ]) apply;")).toEqual([10]);
+    expect(await stackOf("[1 2] hold(#[ 2 * ]) map;")).toEqual([[2, 4]]);
+  });
+
+  it("works inside blocks", async () => {
+    expect(await stackOf('["abc" "def"] #[ slice(0 2) ] map;')).toEqual([["ab", "de"]]);
+  });
+
+  const names = ["hold", "seed", "set", "drill", "drillSet", "replace", "slice", "substring"];
+  for (const name of names) {
+    it(`${name} without parentheses is an error that names the written form`, async () => {
+      await expect(run(`{ } 1 2 ${name};`)).rejects.toMatchObject({
+        code: "CONFIG_ARGS",
+        message: expect.stringMatching(new RegExp(`^${name}: needs its arguments.*write ${name}\\(`)),
+        line: 1,
+      });
+      await expect(run(`{ } 1 2 ${name}();`)).rejects.toMatchObject({ code: "CONFIG_ARGS" });
+    });
+  }
+
+  it("a wrong number of arguments is an error", async () => {
+    for (const src of ["hold(1 2)", "set(1)", "set(1 2 3)", "drillSet(1)", "replace(1)", "slice(1 2 3)", "substring(1 2 3)"]) {
+      await expect(run(`{ } ${src};`), src).rejects.toMatchObject({ code: "CONFIG_ARGS" });
+    }
+  });
+
+  it("a held operator that needs config args still reports it when applied", async () => {
+    await expect(run('"abc" hold(slice) apply;')).rejects.toMatchObject({ code: "CONFIG_ARGS" });
+  });
+});

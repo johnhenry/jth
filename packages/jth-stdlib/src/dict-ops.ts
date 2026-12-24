@@ -1,5 +1,18 @@
 import { op, variadic } from "@johnhenry/jth-runtime";
 import { JthRuntimeError } from "@johnhenry/jth-types";
+import { typeName } from "./stack-ops.ts";
+
+/** Assigning a property needs an object; a raw engine TypeError says less. */
+function assertObject(value: unknown, opName: string, key: unknown): void {
+  if (value === null || (typeof value !== "object" && typeof value !== "function")) {
+    throw new JthRuntimeError(
+      `${opName}: cannot set property "${String(key)}" of ${typeName(value)}`,
+      undefined,
+      undefined,
+      "TYPE_ERROR"
+    );
+  }
+}
 
 export const get = (key: string) =>
   op(1)((obj: any) => {
@@ -15,6 +28,7 @@ export const get = (key: string) =>
   });
 export const set = (key: string, value: any) =>
   op(1)((obj: any) => {
+    assertObject(obj, "set", key);
     obj[key] = value;
     return [obj];
   });
@@ -35,9 +49,11 @@ export const drillSet =
     const keys = keysAndValue.slice(0, -1);
     let target = obj;
     for (let i = 0; i < keys.length - 1; i++) {
+      assertObject(target, "drillSet", keys[i]);
       if (!target[keys[i]]) target[keys[i]] = {};
       target = target[keys[i]];
     }
+    assertObject(target, "drillSet", keys[keys.length - 1]);
     target[keys[keys.length - 1]] = value;
     return [obj];
   });

@@ -112,6 +112,17 @@ describe("operators", () => {
     expect(js).toContain('registry.resolve("keepN")');
   });
 
+  it("passes the number of config args written, and none without parentheses", () => {
+    expect(gen("slice(1);")).toContain('registry.resolve("slice")(s, 1)');
+    expect(gen("slice(1 3);")).toContain('registry.resolve("slice")(s, 2)');
+    expect(gen('f([1 2] { "a" 1 } #[ 1 2 ] ((x) => (x, x)));')).toContain('registry.resolve("f")(s, 4)');
+    expect(gen("slice;")).toContain('[registry.resolve("slice")]');
+  });
+
+  it("pushes a block config arg as the block, not as a function that pushes it", () => {
+    expect(gen("f(#[ 1 ]);")).toContain("s.push((s) => processN(s, [1]));");
+  });
+
   it("configured operator wraps in a function", () => {
     const js = gen("sort(false);");
     expect(js).toContain("((s) => {");

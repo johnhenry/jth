@@ -201,20 +201,20 @@ function generateExpression(node: any): string {
 
     case "OperatorCall": {
       if (node.args.length > 0) {
-        // Configured operator: push config args, then call operator
+        // Configured operator: push config args, then call the operator with
+        // the number of args written, so it knows how many items are its own.
+        // A block argument is pushed as the block itself; its expression form
+        // is a queue item that pushes the block when it runs.
         const pushes = node.args
-          .map((a: any) => `s.push(${generateExpression(a)});`)
+          .map((a: any) => `s.push(${a.type === "BlockLiteral" ? generateBlock(a) : generateExpression(a)});`)
           .join(" ");
-        return `((s) => { ${pushes} return registry.resolve(${JSON.stringify(node.name)})(s); })`;
+        return `((s) => { ${pushes} return registry.resolve(${JSON.stringify(node.name)})(s, ${node.args.length}); })`;
       }
       return `registry.resolve(${JSON.stringify(node.name)})`;
     }
 
-    case "BlockLiteral": {
-      const items = node.body.map(generateExpression);
-      const blockFn = `(s) => processN(s, [${items.join(", ")}])`;
-      return `((s) => { s.push(${blockFn}); })`;
-    }
+    case "BlockLiteral":
+      return `((s) => { s.push(${generateBlock(node)}); })`;
 
     case "ArrayLiteral": {
       const elements = node.elements.map(generateExpression);
@@ -260,6 +260,11 @@ function generateExpression(node: any): string {
         "UNKNOWN_NODE"
       );
   }
+}
+
+/** Compile a block to the function that runs its body against a stack. */
+function generateBlock(node: any): string {
+  return `(s) => processN(s, [${node.body.map(generateExpression).join(", ")}])`;
 }
 
 /**

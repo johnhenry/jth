@@ -80,7 +80,7 @@ jth repl --sandbox
 ```
 
 `--sandbox` (alone) means `--sandbox=restricted`: pure stdlib only (no
-`peek`/`peek-all`/`get`), inline JS and `::name` rejected at compile time. Because
+`peek`/`peek-all`/`get`/`set`/`drill`/`drillSet`), inline JS and `::name` rejected at compile time. Because
 `peek` is unavailable there, `jth run --sandbox` prints the final stack, one
 item per line. An invalid mode (for example an empty `--sandbox=`) is an
 error, never a silent fallback to unsandboxed execution.
@@ -283,6 +283,14 @@ Export operators from a module:
 ::export square cube;
 ```
 
+### Operators with arguments
+
+Some operators take arguments in parentheses, separated by spaces: `slice(1 3)`.
+The other operands still come from the stack, so `"hello" slice(1 3)` gives
+`"el"`. An operator that can take more than one argument must be written with
+parentheses; without them it throws (`code: "CONFIG_ARGS"`). A block or operator
+name in parentheses is passed as a value, not run: `hold(#[ 2 * ])`, `hold(dup)`.
+
 ### Dynamic Operators
 
 Prefix a number to an operator to create a partial application. The semantics are `N op x` — the prefix number comes first:
@@ -367,6 +375,8 @@ Double parentheses embed raw JavaScript. The expression's value is pushed, unles
 | `rot` | Rotate third to top | `1 2 3 rot` => `[2, 3, 1]` |
 | `cycle(n)` | Move the top item to the bottom, n times | `1 2 3 cycle(1)` => `[3, 1, 2]` |
 | `recycle(n)` | Move the bottom item to the top, n times | `1 2 3 recycle(1)` => `[2, 3, 1]` |
+| `seed(value ...)` | Push the values if the stack is empty | `seed(1 2)` => `1 2` |
+| `hold(value)` | Push an operator or block without running it | `5 hold(dup) apply` => `5 5` |
 | `keepHalf` | Keep the bottom half (odd middle item kept) | `1 2 3 keepHalf` => `[1, 2]` |
 | `dropHalf` | Drop the top half (odd middle item dropped) | `1 2 3 dropHalf` => `[1]` |
 | `reverse` | Reverse stack | `1 2 3 reverse` => `[3, 2, 1]` |
@@ -439,6 +449,9 @@ Double parentheses embed raw JavaScript. The expression's value is pushed, unles
 | `indexOf` / `index-of` | Index of substring | `"hello" "ell" indexOf` => `1` |
 | `split(sep)` | Split into an array | `"a,b" split(",")` => `["a","b"]` |
 | `join(sep)` | Join an array into a string | `["a" "b"] join("-")` => `"a-b"` |
+| `replace(search replacement)` | Replace the first occurrence | `"a-b-c" replace("-" "+")` => `"a+b-c"` |
+| `slice(start end?)` | Part of a string or array | `"hello" slice(1 3)` => `"el"`, `[1 2 3] slice(-1)` => `[3]` |
+| `substring(start end?)` | Part of a string | `"hello" substring(1 3)` => `"el"` |
 
 ### Type Checking
 
@@ -479,6 +492,9 @@ Double parentheses embed raw JavaScript. The expression's value is pushed, unles
 | `merge` | Merge objects | `obj1 obj2 merge` |
 | `record` | Build object from stack pairs (variadic) | `1 "a" record` => `{a: 1}` |
 | `get(key)` | Property of an object or array | `{ "a" 1 } get("a")` => `1` |
+| `set(key value)` | Set a property, in place | `{ "a" 1 } set("b" 2)` => `{a: 1, b: 2}` |
+| `drill(key ...)` | Property at the end of a path | `{ "a" { "b" 1 } } drill("a" "b")` => `1` |
+| `drillSet(key ... value)` | Set the property at the end of a path, in place | `{ } drillSet("a" "b" 1)` => `{a: {b: 1}}` |
 | `hasKey(key)` / `has-key(key)` | Has the property? (own or inherited) | `{ "a" 1 } hasKey("a")` => `true` |
 
 ### Serialization
@@ -526,6 +542,16 @@ Double parentheses embed raw JavaScript. The expression's value is pushed, unles
 | `next` | Get next value | `iterator next` |
 | `..` | Exhaust to array | `iterator ..` |
 | `drain(n)` | Pull up to n values, keep the iterator on top | `[1 2 3] iter drain(2)` => `1 2 iterator` |
+| `take(n)` | First n values, as a new iterator | `[1 2 3] iter take(2) ..` => `[1,2]` |
+| `lazy-map` | Apply a block to each value as it is pulled | `[1 2 3] iter #[ 2 * ] lazy-map ..` => `[2,4,6]` |
+| `lazy-filter` | Keep values where the block is truthy, testing them as they are pulled | `[1 2 3 4] iter #[ 2 % 0 = ] lazy-filter ..` => `[2,4]` |
+
+`take`, `lazy-map` and `lazy-filter` accept an iterator or an iterable such as
+an array, and nothing runs until the result is pulled with `next`, `drain(n)` or
+`..`. The result owns its source and closes it when it finishes, so `take(n)`
+makes an endless iterator safe to exhaust. Their blocks must be synchronous: an
+async block throws (`code: "ASYNC_BLOCK"`). Array `map` and `filter` still run at
+once and accept async blocks.
 
 ### Sequences
 
@@ -645,7 +671,8 @@ design, with an explicit opt-in for untrusted input.
 - **`"restricted"` mode's operator allowlist is built by exclusion, not
   opt-in guessing.** It enumerates the full operator registry and removes
   only `RESTRICTED_OPS` (the ops that touch the world outside evaluation —
-  `peek`/`peek-all`, and `get`, which can read inherited host properties); a blocked call throws
+  `peek`/`peek-all`, and `get`/`drill`/`set`/`drillSet`, which can reach
+  inherited host properties); a blocked call throws
   `JthRuntimeError` with `code: "OP_NOT_ALLOWED"`, an unknown one throws
   `code: "UNKNOWN_OPERATOR"`.
 - **Each `createEvaluator()` instance gets its own isolated operator

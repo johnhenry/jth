@@ -48,7 +48,7 @@ Blocked operators throw `JthRuntimeError` with `code: "OP_NOT_ALLOWED"`; unknown
 
 ### Restricted-mode policy (default-deny)
 
-- The allowlist is built by enumerating the registry (`registry.names()`) and removing `RESTRICTED_OPS` — the ops that touch the world outside the evaluation. In the default stdlib that is the console I/O pair **`peek` / `peek-all`**, and **`get`**, which reads any property by name, inherited ones included. Naming `get` in a `string[]` allowlist gives the program that access, so do it only for trusted code.
+- The allowlist is built by enumerating the registry (`registry.names()`) and removing `RESTRICTED_OPS` — the ops that touch the world outside the evaluation. In the default stdlib that is the console I/O pair **`peek` / `peek-all`**, and the property operators **`get`**, **`drill`**, **`set`** and **`drillSet`**, which read or write any property by name, inherited ones included. Naming one of them in a `string[]` allowlist gives the program that access, so do it only for trusted code.
 - **Inline JS (`((...))`) is rejected at compile time** in *every* sandbox mode (`true`, `"restricted"`, and array allowlists) — it would trivially escape any operator allowlist. The whole program is rejected before any statement runs.
 - **Dynamic pattern ops** (`3+`, `2log`, `***`, …) are denied in restricted mode: patterns match open-ended name families and cannot be enumerated into an allowlist.
 
