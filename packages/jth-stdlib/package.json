@@ -1,6 +1,6 @@
 {
   "name": "@johnhenry/jth-stdlib",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Standard library of operators for the jth language. Importing this package registers all built-in operators into the global @johnhenry/jth-runtime registry.",
   "repository": {
     "type": "git",
@@ -27,7 +27,7 @@
   "dependencies": {
     "@johnhenry/iteration": "^0.3.0",
     "@johnhenry/jth-types": "^0.1.0",
-    "@johnhenry/jth-runtime": "^0.1.1"
+    "@johnhenry/jth-runtime": "^0.1.2"
   },
   "license": "MIT",
   "engines": {

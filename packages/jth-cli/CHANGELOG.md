@@ -1,5 +1,20 @@
 # @johnhenry/jth
 
+## 0.1.1
+
+### Patch Changes
+
+- eee86f8: `esbuild`, which bundles compiled programs, moves from `^0.27.3` to `^0.28.2`. (#79)
+- Updated dependencies [8ebb97e]
+- Updated dependencies [00424ea]
+- Updated dependencies [00424ea]
+- Updated dependencies [58a25de]
+- Updated dependencies [adfbd57]
+  - @johnhenry/jth-runtime@0.1.2
+  - @johnhenry/jth-compiler@0.2.0
+  - @johnhenry/jth-stdlib@0.2.0
+  - @johnhenry/jth-repl@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes
