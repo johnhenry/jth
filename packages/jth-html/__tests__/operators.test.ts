@@ -388,3 +388,20 @@ describe("html operator documentation (issue #54)", () => {
     expect(registry.dynamicInfos().some((d) => d.syntax === "h-<tag>")).toBe(true);
   });
 });
+
+describe("blocks run on a child of the calling stack", () => {
+  const ops: [string, unknown[]][] = [["h-tag", ["div"]], ["h-frag", []], ["h-div", []]];
+  for (const [name, args] of ops) {
+    it(`${name} passes on the run's output sink and time limit`, () => {
+      const s = new Stack();
+      s._sink = () => {};
+      s._deadline = { at: Date.now() + 60_000, ms: 60_000 };
+      let inner: Stack | undefined;
+      s.push((child: Stack) => void (inner = child), ...args);
+      registry.resolve(name)(s);
+      expect(inner).not.toBe(s);
+      expect(inner!._sink).toBe(s._sink);
+      expect(inner!._deadline).toBe(s._deadline);
+    });
+  }
+});

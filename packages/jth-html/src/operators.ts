@@ -1,5 +1,5 @@
-import { Stack, op } from "@johnhenry/jth-runtime";
-import type { StackOperator } from "@johnhenry/jth-runtime";
+import { op } from "@johnhenry/jth-runtime";
+import type { Stack, StackOperator } from "@johnhenry/jth-runtime";
 import { createElement, createText, createRaw, createFragment } from "./nodes.ts";
 import { render } from "./render.ts";
 
@@ -8,7 +8,7 @@ import { render } from "./render.ts";
 export const hTag: StackOperator = (stack: Stack) => {
   const tagName = stack.pop() as string;
   const block = stack.pop() as ((s: Stack) => void | Promise<void>) | undefined;
-  const childStack = new Stack();
+  const childStack = stack.child();
   const result = typeof block === "function" ? block(childStack) : undefined;
   if (result && typeof (result as any).then === "function") {
     return (result as Promise<void>).then(() => {
@@ -28,7 +28,7 @@ export const hRaw: StackOperator = op(1)((value: unknown) => [createRaw(value)])
 // Pops block, executes on child stack, wraps children in fragment.
 export const hFrag: StackOperator = (stack: Stack) => {
   const block = stack.pop() as ((s: Stack) => void | Promise<void>) | undefined;
-  const childStack = new Stack();
+  const childStack = stack.child();
   const result = typeof block === "function" ? block(childStack) : undefined;
   if (result && typeof (result as any).then === "function") {
     return (result as Promise<void>).then(() => {

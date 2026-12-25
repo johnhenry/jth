@@ -47,7 +47,7 @@ export interface EvalOptions {
   timeout?: number;
   /** Control stdlib availability. */
   sandbox?: SandboxOption;
-  /** Capture console.log output (default: true). */
+  /** Capture what `peek` and `peek-all` print (default: true). */
   captureOutput?: boolean;
 }
 
@@ -56,7 +56,7 @@ export interface EvalResult {
   value: unknown;
   /** Full stack contents after execution. */
   stack: unknown[];
-  /** Captured console output ("" unless captureOutput). */
+  /** Captured output ("" unless captureOutput). */
   output: string;
 }
 
