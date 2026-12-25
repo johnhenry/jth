@@ -15,7 +15,7 @@ npm install @johnhenry/jth-eval
 
 ## `evalJth(code, options?)`
 
-One-shot evaluation. Returns `{ value, stack, output }` — top of stack, full stack array, and captured `console.log` output.
+One-shot evaluation. Returns `{ value, stack, output }` — top of stack, full stack array, and the captured output of printing operators.
 
 ```ts
 import { evalJth } from "@johnhenry/jth-eval";
@@ -33,7 +33,7 @@ Options:
 | `stack` | `unknown[]` | `[]` | Pre-load the stack |
 | `timeout` | `number` | `5000` | Max execution time in ms (rejects on expiry) |
 | `sandbox` | `boolean \| "restricted" \| string[]` | `false` | See below |
-| `captureOutput` | `boolean` | `true` | Capture `console.log` into `result.output` |
+| `captureOutput` | `boolean` | `true` | Capture what `peek` and `peek-all` print into `result.output` (not `console.log` calls in inline JS) |
 
 ## Sandbox modes
 

@@ -80,6 +80,28 @@ await processN(stack, [2, 3, registry.resolve("+")]);
 console.log(stack.peek()); // 5
 ```
 
+## In a browser
+
+The published files load as they are: no bundler, no shim, no Node built-in. Map the package and its dependencies to a CDN copy with an import map:
+
+```html
+<script type="importmap">
+{
+  "imports": {
+    "@johnhenry/jth-runtime": "https://cdn.jsdelivr.net/npm/@johnhenry/jth-runtime@0.1/dist/index.js",
+    "@johnhenry/jth-types": "https://cdn.jsdelivr.net/npm/@johnhenry/jth-types@0.1/dist/index.js"
+  }
+}
+</script>
+```
+
+This needs a version later than 0.1.1.
+
+`run({ captureLog: true })` from `jth-compiler` keeps concurrent runs apart in a browser too, because the output sink travels with the run's stack. Two things depend on Node's `AsyncLocalStorage` and cover only the synchronous part of a run where it is missing:
+
+- `captureOutput(sink, fn)` called directly, and `emit(...)`. In an operator, print with `emitTo(stack, ...)` instead.
+- A custom operator that runs a block on a `new Stack()`. Use `stack.child()`, which passes on the sink and the time limit.
+
 ---
 
 See the root [README](../../README.md) for full jth language documentation.

@@ -1,5 +1,5 @@
 import { registry, op } from "@johnhenry/jth-runtime";
-import { Stack } from "@johnhenry/jth-runtime";
+import type { Stack } from "@johnhenry/jth-runtime";
 import { createElement } from "./nodes.ts";
 import { hTag, hText, hRaw, hFrag, hVoid, hAttrs, hRender } from "./operators.ts";
 
@@ -28,7 +28,7 @@ export function registerHTML(): void {
     // Dynamic shorthand: { ... } h-div  ===  { ... } "div" h-tag
     return (stack: Stack) => {
       const block = stack.pop() as ((s: Stack) => void | Promise<void>) | undefined;
-      const childStack = new Stack();
+      const childStack = stack.child();
       const result = typeof block === "function" ? block(childStack) : undefined;
       if (result && typeof (result as any).then === "function") {
         return (result as Promise<void>).then(() => {

@@ -48,13 +48,13 @@ Options:
 - `registry` (`RegistryLike`, default the global `jth-runtime` registry) -- registry operators resolve against, e.g. a sandboxed `ScopedRegistry`.
 - `stack` (`Stack`, default a fresh `Stack`) -- stack to execute against; persistent consumers (REPL, `JthContext`) pass their own to preserve state across calls.
 - `timeoutMs` (number, default `0`) -- max execution time in ms; `0` disables the timeout. On timeout, rejects with `Evaluation timed out after ${timeoutMs}ms`. Synchronous code is checked between items and loop iterations; one long-running operator is not interrupted, but the run still rejects once it returns.
-- `captureLog` (boolean, default `false`) -- capture `console.log` output emitted during execution instead of letting it print, returned as `output`.
+- `captureLog` (boolean, default `false`) -- return what printing operators (`peek`, `peek-all`) write during this run as `output` instead of printing it. The global `console.log` is never replaced, so concurrent runs stay separate, and `console.log` calls in inline JS are not captured.
 - `forbidInlineJS` (boolean, default `false`) -- reject inline JS (`((...))`) at compile time with `OP_NOT_ALLOWED`. Sandboxed consumers (`jth-eval`) set this, since inline JS trivially escapes any operator allowlist.
 
 Returns a `RunResult`:
 - `stack` -- the same `Stack` instance the program ran against.
 - `value` -- the top of the stack after execution (`undefined` if empty).
-- `output` -- captured `console.log` lines joined with `\n` (`""` unless `captureLog` was set).
+- `output` -- captured lines joined with `\n` (`""` unless `captureLog` was set).
 
 ```js
 import { run } from "@johnhenry/jth-compiler";
