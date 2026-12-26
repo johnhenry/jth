@@ -1,6 +1,6 @@
 {
   "name": "@johnhenry/jth-compiler",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Compiler pipeline for the jth language. Transforms jth source code into executable JavaScript through three stages: lexing, parsing, and code generation.",
   "repository": {
     "type": "git",
@@ -46,10 +46,10 @@
   },
   "dependencies": {
     "@johnhenry/jth-types": "^0.1.0",
-    "@johnhenry/jth-runtime": "^0.1.1"
+    "@johnhenry/jth-runtime": "^0.1.2"
   },
   "devDependencies": {
-    "@johnhenry/jth-stdlib": "^0.1.1"
+    "@johnhenry/jth-stdlib": "^0.2.0"
   },
   "license": "MIT",
   "engines": {

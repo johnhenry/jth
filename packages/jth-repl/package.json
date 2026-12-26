@@ -1,6 +1,6 @@
 {
   "name": "@johnhenry/jth-repl",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Interactive REPL (Read-Eval-Print Loop) for the jth language. Maintains a persistent stack across inputs so you can build up computations interactively.",
   "repository": {
     "type": "git",
@@ -30,10 +30,10 @@
   },
   "dependencies": {
     "@johnhenry/jth-types": "^0.1.0",
-    "@johnhenry/jth-runtime": "^0.1.0",
-    "@johnhenry/jth-compiler": "^0.1.0",
-    "@johnhenry/jth-stdlib": "^0.1.0",
-    "@johnhenry/jth-eval": "^0.1.0"
+    "@johnhenry/jth-runtime": "^0.1.2",
+    "@johnhenry/jth-compiler": "^0.2.0",
+    "@johnhenry/jth-stdlib": "^0.2.0",
+    "@johnhenry/jth-eval": "^0.1.1"
   },
   "license": "MIT",
   "engines": {
